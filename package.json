@@ -1,0 +1,16 @@
+{
+  "name": "chain-lens",
+  "version": "1.0.0",
+  "description": "Bitcoin transaction and block analyzer CLI + web visualizer",
+  "main": "src/cli.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "cli": "node src/cli.js"
+  },
+  "dependencies": {
+    "bech32": "^2.0.0",
+    "bs58check": "^4.0.0",
+    "express": "^4.21.0",
+    "multer": "^1.4.5-lts.1"
+  }
+}

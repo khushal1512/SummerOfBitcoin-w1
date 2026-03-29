@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chain Lens — Bitcoin Transaction Analyzer</title>
+  <meta name="description"
+    content="Parse and visualize raw Bitcoin transactions and blocks with interactive flow diagrams, fee analysis, and plain-English explanations.">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2300ff88'/><text x='50' y='72' font-size='60' text-anchor='middle' font-family='monospace' fill='%23000'>CL</text></svg>">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Comfortaa:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-brand">CHAIN LENS</div>
+    <div class="nav-links">
+      <a class="nav-link" onclick="scrollToId('learn')">Learn</a>
+      <a class="nav-link" onclick="scrollToId('analyze')">Analyze</a>
+    </div>
+    <span class="nav-badge">v1.0</span>
+  </nav>
+
+  <div class="container">
+
+    <!-- Hero -->
+    <section class="hero" id="hero">
+      <div class="hero-tag">// zero dependencies &middot; local-only parsing</div>
+      <h1>Bitcoin Transaction<br>Analyzer</h1>
+      <p class="hero-sub">Parse raw transactions and block files into interactive visualizations. Understand inputs,
+        outputs, fees, and scripts — explained in plain English.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" onclick="scrollToId('analyze')">Start Analyzing</a>
+        <a class="btn btn-secondary" onclick="scrollToId('learn')">How It Works</a>
+      </div>
+
+      <!-- Code block as hero visual -->
+      <div class="hero-code">
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><span></span><span></span><span></span></div>
+            <span class="code-title">response.json</span>
+          </div>
+          <div class="code-body"><span class="cp">{</span>
+            <span class="cky">"txid"</span><span class="cp">:</span> <span class="cs">"a1b2c3...f4e5d6"</span><span
+              class="cp">,</span>
+            <span class="cky">"fee_sats"</span><span class="cp">:</span> <span class="cn">4200</span><span
+              class="cp">,</span>
+            <span class="cky">"fee_rate_sat_vb"</span><span class="cp">:</span> <span class="cn">21.5</span><span
+              class="cp">,</span>
+            <span class="cky">"segwit"</span><span class="cp">:</span> <span class="cb">true</span><span
+              class="cp">,</span>
+            <span class="cky">"total_input_sats"</span><span class="cp">:</span> <span class="cn">500000</span><span
+              class="cp">,</span>
+            <span class="cky">"total_output_sats"</span><span class="cp">:</span> <span class="cn">495800</span><span
+              class="cp">,</span>
+            <span class="cky">"weight"</span><span class="cp">:</span> <span class="cn">782</span>
+            <span class="cp">}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Learn Section -->
+    <section class="section" id="learn">
+      <div class="section-header">
+        <h2>How Transactions Work</h2>
+        <p>Every Bitcoin payment is a signed message that moves coins from old outputs to new ones.</p>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-accent green"></div>
+          <h3>Inputs</h3>
+          <p>Each transaction references coins from a previous transaction. These "inputs" prove ownership via a digital
+            signature. Think of it as unlocking a previous deposit to spend it.</p>
+        </div>
+        <div class="card">
+          <div class="card-accent blue"></div>
+          <h3>Outputs</h3>
+          <p>The transaction creates new outputs, each locked to a Bitcoin address. Only the holder of the corresponding
+            private key can spend these coins in a future transaction.</p>
+        </div>
+        <div class="card">
+          <div class="card-accent amber"></div>
+          <h3>Fees</h3>
+          <p>The difference between total input value and total output value is the miner fee. Higher fees mean faster
+            confirmation. Fee = Total In - Total Out.</p>
+        </div>
+        <div class="card">
+          <div class="card-accent purple"></div>
+          <h3>Weight and SegWit</h3>
+          <p>SegWit separates signature data and gives it a 75% weight discount. This makes transactions cheaper and
+            fits more into each block. Size is measured in weight units (WU).</p>
+        </div>
+      </div>
+
+      <!-- Flow Diagram -->
+      <div class="flow-diagram">
+        <h3>Value Flow: Inputs to Outputs</h3>
+        <div style="overflow-x:auto">
+          <div class="flow-layout">
+            <div class="flow-col">
+              <div class="flow-node">
+                <div class="fn-label input">INPUT #0</div>
+                <div class="fn-amount">50,000 sats</div>
+                <div class="fn-addr">bc1q...x7m2 &middot; P2WPKH</div>
+              </div>
+              <div class="flow-node">
+                <div class="fn-label input">INPUT #1</div>
+                <div class="fn-amount">30,000 sats</div>
+                <div class="fn-addr">1A1z...Bp43 &middot; P2PKH</div>
+              </div>
+            </div>
+            <div class="flow-mid">
+              <div class="flow-arrow">--&gt;</div>
+              <div class="flow-fee-tag">fee: 2,000</div>
+            </div>
+            <div class="flow-col">
+              <div class="flow-node">
+                <div class="fn-label output">OUTPUT #0</div>
+                <div class="fn-amount">60,000 sats</div>
+                <div class="fn-addr">bc1p...k9f3 &middot; P2TR</div>
+              </div>
+              <div class="flow-node">
+                <div class="fn-label output">OUTPUT #1 (change)</div>
+                <div class="fn-amount">18,000 sats</div>
+                <div class="fn-addr">bc1q...r4nv &middot; P2WPKH</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="flow-note"><strong>80,000 sats in, 78,000 sats out.</strong> The 2,000 sat gap is the miner fee.
+          Output #1 is change sent back to the sender.</p>
+      </div>
+
+      <!-- Script Types -->
+      <div class="chip-grid">
+        <div class="chip">
+          <div class="chip-label p2pkh">P2PKH</div>
+          <p>Legacy format. Addresses start with <code>1</code>.</p>
+        </div>
+        <div class="chip">
+          <div class="chip-label p2wpkh">P2WPKH</div>
+          <p>Native SegWit. Starts with <code>bc1q</code>.</p>
+        </div>
+        <div class="chip">
+          <div class="chip-label p2tr">P2TR / Taproot</div>
+          <p>Latest format. Starts with <code>bc1p</code>.</p>
+        </div>
+        <div class="chip">
+          <div class="chip-label p2sh">P2SH</div>
+          <p>Script Hash. Starts with <code>3</code>.</p>
+        </div>
+        <div class="chip">
+          <div class="chip-label opreturn">OP_RETURN</div>
+          <p>Data embed. Unspendable output.</p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Analyze Section -->
+    <section class="section" id="analyze">
+      <div class="section-header">
+        <h2>Analyze</h2>
+        <p>Paste fixture JSON, raw hex, or upload block files for a full interactive breakdown.</p>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div class="mode-toggle" style="margin: 0 auto var(--space-lg);">
+        <button class="mode-btn active" data-mode="tx" id="modeTxBtn" onclick="switchMode('tx')">Transaction</button>
+        <button class="mode-btn" data-mode="block" id="modeBlockBtn" onclick="switchMode('block')">Block</button>
+      </div>
+
+      <!-- Transaction Input -->
+      <div class="input-card" id="txInput">
+        <h3>Transaction Data</h3>
+        <textarea id="fixtureInput" rows="5"
+          placeholder='{"network":"mainnet","raw_tx":"0200...","prevouts":[...]}'></textarea>
+        <p class="input-hint">Paste complete fixture JSON, or fill in the fields below separately.</p>
+        <div class="input-row">
+          <div class="input-group">
+            <label>Raw Transaction Hex</label>
+            <textarea id="rawTxInput" rows="3" placeholder="0200000001abcdef..."></textarea>
+          </div>
+          <div class="input-group">
+            <label>Prevouts JSON Array</label>
+            <textarea id="prevoutsInput" rows="3"
+              placeholder='[{"txid":"...","vout":0,"value_sats":1000,"script_pubkey_hex":"..."}]'></textarea>
+          </div>
+        </div>
+        <div class="analyze-actions">
+          <button class="btn btn-primary" id="analyzeTxBtn" onclick="analyzeTransaction()">Analyze Transaction</button>
+        </div>
+      </div>
+
+      <!-- Block Input -->
+      <div class="input-card hidden" id="blockInput">
+        <h3>Block Data Files</h3>
+        <p class="input-hint">Upload the three Bitcoin Core data files:</p>
+        <div class="file-grid">
+          <div class="file-zone" id="blkZone">
+            <input type="file" id="blkFile" onchange="onFileSelect(this,'blkZone','blkName')">
+            <div class="fz-icon">[.dat]</div>
+            <div class="fz-label">blk*.dat</div>
+            <div class="fz-name" id="blkName"></div>
+          </div>
+          <div class="file-zone" id="revZone">
+            <input type="file" id="revFile" onchange="onFileSelect(this,'revZone','revName')">
+            <div class="fz-icon">[.dat]</div>
+            <div class="fz-label">rev*.dat</div>
+            <div class="fz-name" id="revName"></div>
+          </div>
+          <div class="file-zone" id="xorZone">
+            <input type="file" id="xorFile" onchange="onFileSelect(this,'xorZone','xorName')">
+            <div class="fz-icon">[.dat]</div>
+            <div class="fz-label">xor.dat</div>
+            <div class="fz-name" id="xorName"></div>
+          </div>
+        </div>
+        <div class="analyze-actions">
+          <button class="btn btn-primary" id="analyzeBlockBtn" onclick="analyzeBlock()">Analyze Block</button>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="resultsArea"></div>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    chain_lens // all parsing local // zero external apis // built with node.js
+  </footer>
+
+
+  <script>
+    /* ── Helpers ── */
+    function scrollToId(id) {
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function switchMode(mode) {
+      document.getElementById('txInput').classList.toggle('hidden', mode !== 'tx');
+      document.getElementById('blockInput').classList.toggle('hidden', mode !== 'block');
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      document.getElementById('resultsArea').innerHTML = '';
+    }
+
+    function onFileSelect(input, zoneId, nameId) {
+      const zone = document.getElementById(zoneId);
+      const nameEl = document.getElementById(nameId);
+      if (input.files.length > 0) {
+        zone.classList.add('has-file');
+        nameEl.textContent = input.files[0].name;
+      }
+    }
+
+    function fmtSats(s) {
+      if (s == null) return '--';
+      return s.toLocaleString() + ' sats (' + (s / 1e8).toFixed(8) + ' BTC)';
+    }
+    function fmtAddr(addr) {
+      if (!addr) return '<span style="color:var(--text-3)">no address</span>';
+      return addr.length > 24 ? addr.slice(0, 12) + '...' + addr.slice(-10) : addr;
+    }
+    function getBadgeClass(type) { return 'badge-' + (type || 'unknown'); }
+    function scriptLabel(type) {
+      const m = {
+        p2pkh: 'P2PKH', p2sh: 'P2SH',
+        'p2sh-p2wpkh': 'P2SH-P2WPKH', 'p2sh-p2wsh': 'P2SH-P2WSH',
+        p2wpkh: 'P2WPKH', p2wsh: 'P2WSH',
+        p2tr: 'P2TR', p2tr_keypath: 'P2TR Keypath', p2tr_scriptpath: 'P2TR Scriptpath',
+        op_return: 'OP_RETURN', coinbase: 'COINBASE', unknown: 'UNKNOWN',
+      };
+      return m[type] || type || 'UNKNOWN';
+    }
+
+    const warnExplain = {
+      HIGH_FEE: 'This transaction pays an unusually high fee. More than 1M sats or over 200 sat/vB. Possible mistake.',
+      DUST_OUTPUT: 'One or more outputs are below 546 sats. These cost more in fees to spend than they are worth.',
+      UNKNOWN_OUTPUT_SCRIPT: 'An output uses an unrecognized script type.',
+      RBF_SIGNALING: 'This transaction signals Replace-By-Fee. It can be replaced with a higher-fee version before confirmation.',
+    };
+
+    function escHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    /* ── Analyze Transaction ── */
+    async function analyzeTransaction() {
+      const area = document.getElementById('resultsArea');
+      area.innerHTML = '<div class="loading">analyzing<span class="cursor">_</span></div>';
+      try {
+        let body;
+        const fixture = document.getElementById('fixtureInput').value.trim();
+        if (fixture) {
+          const p = JSON.parse(fixture);
+          body = { raw_tx: p.raw_tx, prevouts: p.prevouts, network: p.network || 'mainnet' };
+        } else {
+          body = {
+            raw_tx: document.getElementById('rawTxInput').value.trim(),
+            prevouts: JSON.parse(document.getElementById('prevoutsInput').value.trim()),
+            network: 'mainnet'
+          };
+        }
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          area.innerHTML = `<div class="error-card"><h3>Error</h3><p><strong>${data.error?.code}</strong>: ${data.error?.message}</p></div>`;
+          return;
+        }
+        renderTx(data, area);
+      } catch (e) {
+        area.innerHTML = `<div class="error-card"><h3>Parse Error</h3><p>${e.message}</p></div>`;
+      }
+    }
+
+    /* ── Analyze Block ── */
+    async function analyzeBlock() {
+      const area = document.getElementById('resultsArea');
+      area.innerHTML = '<div class="loading">parsing block files<span class="cursor">_</span></div>';
+      try {
+        const fd = new FormData();
+        fd.append('blk', document.getElementById('blkFile').files[0]);
+        fd.append('rev', document.getElementById('revFile').files[0]);
+        fd.append('xor', document.getElementById('xorFile').files[0]);
+        const res = await fetch('/api/analyze-block', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!data.ok) {
+          area.innerHTML = `<div class="error-card"><h3>Error</h3><p><strong>${data.error?.code}</strong>: ${data.error?.message}</p></div>`;
+          return;
+        }
+        renderBlocks(data, area);
+      } catch (e) {
+        area.innerHTML = `<div class="error-card"><h3>Error</h3><p>${e.message}</p></div>`;
+      }
+    }
+
+    /* ── Render Transaction ── */
+    function renderTx(tx, container) {
+      let h = '';
+
+      // Story
+      h += `<div class="story-card">
+        <h3>Transaction Summary</h3>
+        <p>This transaction <strong>spent ${tx.vin.length} input${tx.vin.length > 1 ? 's' : ''}</strong>
+        and <strong>created ${tx.vout.length} output${tx.vout.length > 1 ? 's' : ''}</strong>.
+        A <strong class="tip" data-tip="Fee = Total Inputs minus Total Outputs. Miners collect this as payment for including the transaction in a block.">fee of ${fmtSats(tx.fee_sats)}</strong> was paid to miners.
+        ${tx.segwit ? 'This is a <strong class="tip" data-tip="Segregated Witness separates signature data, making the transaction cheaper.">SegWit</strong> transaction.' : 'This is a <strong>legacy</strong> transaction.'}
+        ${tx.rbf_signaling ? ' It signals <strong class="tip" data-tip="Replace-By-Fee: the sender can replace this with a higher-fee version before confirmation.">RBF</strong>.' : ''}
+        ${tx.locktime_type !== 'none' ? ` Timelock: ${tx.locktime_type === 'block_height' ? 'block ' + tx.locktime_value : new Date(tx.locktime_value * 1000).toUTCString()}.` : ''}</p>
+      </div>`;
+
+      // Stats
+      h += `<div class="section-title"><span class="num">1</span> KEY METRICS</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label"><span class="tip" data-tip="Transaction ID: a unique hash identifying this transaction.">TXID</span></div><div class="stat-value" style="font-size:0.62rem;font-family:var(--font-mono)">${tx.txid}</div></div>
+        ${tx.wtxid ? `<div class="stat-card"><div class="stat-label"><span class="tip" data-tip="Witness Transaction ID. Differs from TXID for SegWit transactions.">WTXID</span></div><div class="stat-value" style="font-size:0.62rem;font-family:var(--font-mono)">${tx.wtxid}</div></div>` : ''}
+        <div class="stat-card"><div class="stat-label"><span class="tip" data-tip="Sum of all input values.">Total Input</span></div><div class="stat-value">${fmtSats(tx.total_input_sats)}</div></div>
+        <div class="stat-card"><div class="stat-label"><span class="tip" data-tip="Sum of all output values.">Total Output</span></div><div class="stat-value">${fmtSats(tx.total_output_sats)}</div></div>
+        <div class="stat-card"><div class="stat-label"><span class="tip" data-tip="Input minus Output. Goes to the miner.">Fee</span></div><div class="stat-value accent-amber">${fmtSats(tx.fee_sats)}</div></div>
+        <div class="stat-card"><div class="stat-label"><span class="tip" data-tip="Fee per virtual byte. Higher = faster confirmation.">Fee Rate</span></div><div class="stat-value">${tx.fee_rate_sat_vb} sat/vB</div></div>
+        <div class="stat-card"><div class="stat-label"><span class="tip" data-tip="Virtual bytes: effective size for fee calculation.">Size</span></div><div class="stat-value">${tx.vbytes} vB</div><div class="stat-sub">${tx.size_bytes} bytes / ${tx.weight} WU</div></div>
+        <div class="stat-card"><div class="stat-label">Version</div><div class="stat-value">${tx.version}</div></div>
+        <div class="stat-card"><div class="stat-label"><span class="tip" data-tip="Prevents mining before a specific block height or time.">Locktime</span></div><div class="stat-value">${tx.locktime_type === 'none' ? 'None' : tx.locktime_type === 'block_height' ? 'Block ' + tx.locktime_value : new Date(tx.locktime_value * 1000).toISOString()}</div></div>
+      </div>`;
+
+      // Flow
+      h += `<div class="section-title"><span class="num">2</span> VALUE FLOW</div>
+      <p style="color:var(--text-2);font-size:0.85rem;margin-bottom:16px">
+        <span class="tip" data-tip="Inputs reference coins from previous transactions being spent.">Inputs</span> on the left,
+        <span class="tip" data-tip="The fee is the gap between inputs and outputs.">fee</span> in the center,
+        <span class="tip" data-tip="Outputs are new coins locked to recipient addresses.">outputs</span> on the right.
+      </p>
+      <div class="flow-container"><div class="flow"><div class="flow-col">`;
+      tx.vin.forEach((inp, i) => {
+        const amt = inp.prevout ? inp.prevout.value_sats : 0;
+        h += `<div class="flow-item">
+          <div class="fi-type input">INPUT #${i}</div>
+          <div class="fi-amount">${fmtSats(amt)}</div>
+          <div class="fi-addr" title="${inp.address || ''}">${fmtAddr(inp.address)}</div>
+          <span class="fi-badge ${getBadgeClass(inp.script_type)}">${scriptLabel(inp.script_type)}</span>
+          ${inp.relative_timelock?.enabled ? `<div style="font-size:0.65rem;color:var(--electric);margin-top:6px;font-family:var(--font-mono)">timelock: ${inp.relative_timelock.value} ${inp.relative_timelock.type}</div>` : ''}
+        </div>`;
+      });
+      h += `</div><div class="flow-center"><div class="flow-arrow" style="font-family:var(--font-mono);font-size:1.4rem;color:var(--text-3)">--&gt;</div><div class="flow-fee-tag">fee: ${(tx.fee_sats || 0).toLocaleString()}</div></div><div class="flow-col">`;
+      tx.vout.forEach(out => {
+        h += `<div class="flow-item">
+          <div class="fi-type output">OUTPUT #${out.n}</div>
+          <div class="fi-amount">${fmtSats(out.value_sats)}</div>
+          <div class="fi-addr" title="${out.address || ''}">${fmtAddr(out.address)}</div>
+          <span class="fi-badge ${getBadgeClass(out.script_type)}">${scriptLabel(out.script_type)}</span>
+          ${out.op_return_data_utf8 ? `<div style="margin-top:8px;font-size:0.7rem;color:var(--purple);font-family:var(--font-mono)">data: "${out.op_return_data_utf8}"</div>` : ''}
+        </div>`;
+      });
+      h += '</div></div></div>';
+
+      // SegWit Savings
+      let secN = 3;
+      if (tx.segwit_savings) {
+        const s = tx.segwit_savings;
+        const pct = ((s.weight_actual / s.weight_if_legacy) * 100).toFixed(1);
+        h += `<div class="section-title"><span class="num">${secN++}</span> SEGWIT DISCOUNT</div>
+        <p style="color:var(--text-2);font-size:0.85rem;margin-bottom:12px">
+          <span class="tip" data-tip="SegWit discounts witness data by 75%, reducing weight and fees.">SegWit</span>
+          reduces weight by separating witness data. Comparison:
+        </p>
+        <div class="savings-bar">
+          <div class="savings-header">
+            <span>Actual: <strong style="color:var(--neon)">${s.weight_actual} WU</strong></span>
+            <span>Without SegWit: <strong style="color:var(--hot)">${s.weight_if_legacy} WU</strong></span>
+          </div>
+          <div class="savings-visual">
+            <div class="savings-actual" style="width:${pct}%">${pct}%</div>
+            <div class="savings-saved" style="width:${100 - parseFloat(pct)}%">-${s.savings_pct}%</div>
+          </div>
+          <div class="savings-legend">
+            <div class="savings-legend-item"><div class="savings-dot" style="background:var(--neon)"></div> Actual: ${s.weight_actual} WU</div>
+            <div class="savings-legend-item"><div class="savings-dot" style="background:var(--hot)"></div> Saved: ${s.savings_pct}%</div>
+            <div class="savings-legend-item" style="margin-left:auto;font-weight:600;color:var(--text-1);font-family:var(--font-mono);font-size:0.72rem">
+              witness: ${s.witness_bytes}B / non-witness: ${s.non_witness_bytes}B
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // Warnings
+      if (tx.warnings?.length > 0) {
+        h += `<div class="section-title"><span class="num">${secN++}</span> WARNINGS</div><div class="warnings-list">`;
+        tx.warnings.forEach(w => {
+          const code = typeof w === 'string' ? w : w.code;
+          const crit = code === 'HIGH_FEE';
+          h += `<div class="warning-card${crit ? ' critical' : ''}">
+            <div class="warning-icon">${crit ? '!!' : '!'}</div>
+            <div class="warning-text"><div class="warning-code">${code}</div><div class="warning-desc">${warnExplain[code] || 'Potential issue detected.'}</div></div>
+          </div>`;
+        });
+        h += '</div>';
+      }
+
+      // Technical
+      h += `<div class="section-title"><span class="num">${secN}</span> RAW OUTPUT</div>
+      <div class="tech-toggle" onclick="toggleTech(this)">&gt; show json</div>
+      <div class="tech-content hidden">${escHtml(JSON.stringify(tx, null, 2))}</div>`;
+
+      container.innerHTML = '<div class="results">' + h + '</div>';
+    }
+
+    function toggleTech(el) {
+      const content = el.nextElementSibling;
+      const hidden = content.classList.toggle('hidden');
+      el.textContent = (hidden ? '> show' : '> hide') + ' json';
+    }
+
+    /* ── Render Blocks ── */
+    function renderBlocks(data, container) {
+      if (!data.blocks?.length) {
+        container.innerHTML = '<div class="error-card"><h3>No Blocks Found</h3><p>The uploaded files did not contain valid block data.</p></div>';
+        return;
+      }
+      let h = `<div class="section-title"><span class="num">#</span> ${data.blocks.length} BLOCK(S) ANALYZED</div>`;
+      data.blocks.forEach(block => {
+        const bh = block.block_header, bs = block.block_stats;
+        h += `<div class="block-summary">
+          <h3 style="font-family:var(--font-mono);font-size:0.8rem;font-weight:600;margin-bottom:20px;color:var(--text-2)">Block ${bh.block_hash.slice(0, 16)}...</h3>
+          <div class="stats-grid" style="margin-bottom:20px">
+            <div class="stat-card"><div class="stat-label">Hash</div><div class="stat-value" style="font-size:0.52rem;font-family:var(--font-mono)">${bh.block_hash}</div></div>
+            <div class="stat-card"><div class="stat-label">TX Count</div><div class="stat-value">${block.tx_count}</div></div>
+            <div class="stat-card"><div class="stat-label">Total Fees</div><div class="stat-value accent-amber">${fmtSats(bs.total_fees_sats)}</div></div>
+            <div class="stat-card"><div class="stat-label">Weight</div><div class="stat-value">${bs.total_weight?.toLocaleString()} WU</div></div>
+            <div class="stat-card"><div class="stat-label">Avg Fee Rate</div><div class="stat-value">${bs.avg_fee_rate_sat_vb} sat/vB</div></div>
+            <div class="stat-card"><div class="stat-label">Merkle Valid</div><div class="stat-value" style="color:${bh.merkle_root_valid ? 'var(--neon)' : 'var(--hot)'}">${bh.merkle_root_valid ? 'VALID' : 'INVALID'}</div></div>
+          </div>`;
+
+        if (bs.script_type_summary) {
+          h += '<div style="margin-bottom:20px"><div class="stat-label" style="margin-bottom:8px">Script Types</div><div style="display:flex;flex-wrap:wrap;gap:6px">';
+          Object.entries(bs.script_type_summary).forEach(([t, c]) => { h += `<span class="fi-badge ${getBadgeClass(t)}">${t}: ${c}</span>`; });
+          h += '</div></div>';
+        }
+
+        if (block.coinbase) {
+          h += `<div style="margin-bottom:20px;padding:16px 20px;background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:0 var(--radius) var(--radius) 0">
+            <div class="stat-label" style="color:var(--amber);margin-bottom:6px">COINBASE</div>
+            <div style="font-size:0.82rem;color:var(--text-2)">BIP34 Height: <strong style="color:var(--text-1)">${block.coinbase.bip34_height}</strong> &middot; Output: <strong style="color:var(--text-1)">${fmtSats(block.coinbase.total_output_sats)}</strong></div>
+          </div>`;
+        }
+
+        const txs = block.transactions || [];
+        const preview = txs.slice(0, 50);
+        h += `<div class="stat-label" style="margin-bottom:8px">Transactions (${Math.min(50, txs.length)} / ${txs.length})</div><div class="block-tx-list">`;
+        preview.forEach(tx => {
+          h += `<div class="block-tx-item" onclick="this.querySelector('.block-tx-detail').style.display=this.querySelector('.block-tx-detail').style.display==='block'?'none':'block'">
+            <div><div class="txid">${tx.txid}</div><div class="tx-meta">${tx.vin?.length || 0} in / ${tx.vout?.length || 0} out</div></div>
+            <div class="tx-fee">${(tx.fee_sats || 0).toLocaleString()} sats</div>
+            <div class="block-tx-detail" style="display:none"><div class="tech-content" style="margin-top:8px;max-height:200px">${escHtml(JSON.stringify(tx, null, 2))}</div></div>
+          </div>`;
+        });
+        h += '</div></div>';
+      });
+      container.innerHTML = '<div class="results">' + h + '</div>';
+    }
+  </script>
+</body>
+
+</html>
